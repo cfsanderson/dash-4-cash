@@ -2,14 +2,20 @@ import Link from "next/link";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { ActionButton } from "@/components/legacy/action-button";
 import { createGroupAction, deleteGroupAction, leaveGroupAction } from "@/app/mygroups/actions";
+import { getActingUser } from "@/lib/current-user";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
 async function getGroupsPageData() {
   try {
-    const user = await prisma.user.findFirst({
-      orderBy: { createdAt: "asc" },
+    const acting = await getActingUser();
+    if (!acting) {
+      return null;
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: acting.id },
       include: {
         memberships: {
           include: {

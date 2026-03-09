@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
 const links = [
   { href: "/#whatisD4C", label: "What Is" },
@@ -10,7 +12,9 @@ const links = [
   { href: "/mygroups", label: "My Groups" },
 ];
 
-export function SiteHeader() {
+export async function SiteHeader() {
+  const session = await getServerSession(authOptions);
+
   return (
     <header className="border-b border-slate-800 bg-slate-950/95 backdrop-blur">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-6 py-4 md:flex-row md:items-center md:justify-between">
@@ -26,6 +30,15 @@ export function SiteHeader() {
               {link.label}
             </Link>
           ))}
+          {session?.user ? (
+            <Link href="/api/auth/signout" className="transition hover:text-rose-300">
+              Log Out
+            </Link>
+          ) : (
+            <Link href="/login" className="transition hover:text-lime-200">
+              Log In
+            </Link>
+          )}
         </nav>
       </div>
     </header>

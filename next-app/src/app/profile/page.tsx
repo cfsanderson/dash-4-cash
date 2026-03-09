@@ -1,14 +1,20 @@
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { DonationsPanel } from "@/components/legacy/donations-panel";
 import { StatsTable } from "@/components/legacy/stats-table";
+import { getActingUser } from "@/lib/current-user";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
 async function getProfileData() {
   try {
-    const user = await prisma.user.findFirst({
-      orderBy: { createdAt: "asc" },
+    const acting = await getActingUser();
+    if (!acting) {
+      return null;
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: acting.id },
       include: {
         memberships: { include: { group: true } },
         pledges: true,

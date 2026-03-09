@@ -9,6 +9,7 @@ import {
   finalizeDashAction,
   leaveGroupAction,
 } from "@/app/mygroups/actions";
+import { getActingUser } from "@/lib/current-user";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -29,7 +30,7 @@ async function getGroup(id: string) {
           invitations: { orderBy: { createdAt: "desc" }, take: 5 },
         },
       }),
-      prisma.user.findFirst({ orderBy: { createdAt: "asc" } }),
+      getActingUser(),
     ]);
 
     if (!group) {

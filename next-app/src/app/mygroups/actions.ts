@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { getActingUser } from "@/lib/current-user";
 import { prisma } from "@/lib/prisma";
 
 function readString(formData: FormData, key: string) {
@@ -15,7 +16,7 @@ export async function createGroupAction(formData: FormData) {
     return;
   }
 
-  const user = await prisma.user.findFirst({ orderBy: { createdAt: "asc" } });
+  const user = await getActingUser();
   if (!user) {
     return;
   }
@@ -48,7 +49,7 @@ export async function createInvitationAction(formData: FormData) {
     return;
   }
 
-  const inviter = await prisma.user.findFirst({ orderBy: { createdAt: "asc" } });
+  const inviter = await getActingUser();
 
   await prisma.invitation.create({
     data: {
@@ -70,7 +71,7 @@ export async function deleteGroupAction(formData: FormData) {
     return;
   }
 
-  const actingUser = await prisma.user.findFirst({ orderBy: { createdAt: "asc" } });
+  const actingUser = await getActingUser();
   if (!actingUser) {
     return;
   }
@@ -94,7 +95,7 @@ export async function leaveGroupAction(formData: FormData) {
     return;
   }
 
-  const actingUser = await prisma.user.findFirst({ orderBy: { createdAt: "asc" } });
+  const actingUser = await getActingUser();
   if (!actingUser) {
     return;
   }
@@ -142,7 +143,7 @@ export async function createDashAction(formData: FormData) {
     return;
   }
 
-  const actingUser = await prisma.user.findFirst({ orderBy: { createdAt: "asc" } });
+  const actingUser = await getActingUser();
   if (!actingUser) {
     return;
   }
@@ -177,7 +178,7 @@ export async function finalizeDashAction(formData: FormData) {
     return;
   }
 
-  const actingUser = await prisma.user.findFirst({ orderBy: { createdAt: "asc" } });
+  const actingUser = await getActingUser();
   if (!actingUser) {
     return;
   }

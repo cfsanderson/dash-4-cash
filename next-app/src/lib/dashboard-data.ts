@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { getActingUser } from "@/lib/current-user";
 
 export type LegacyLikeDashboard = {
   ready: boolean;
@@ -13,7 +14,7 @@ export type LegacyLikeDashboard = {
 export async function getLegacyLikeDashboard(): Promise<LegacyLikeDashboard> {
   try {
     const [primaryUser, users, groups, activeDashes, pledges] = await Promise.all([
-      prisma.user.findFirst({ orderBy: { createdAt: "asc" } }),
+      getActingUser(),
       prisma.user.count(),
       prisma.group.count(),
       prisma.dash.count({ where: { status: "ACTIVE" } }),

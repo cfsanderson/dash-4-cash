@@ -51,6 +51,12 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+## Local Login (Portfolio Mode)
+
+- Visit [http://localhost:3000/login](http://localhost:3000/login)
+- Pick one of the seeded users to start a session.
+- In this phase, auth-aware actions use session identity when present.
+
 ## Useful Commands
 
 - `npm run db:generate` - generate Prisma client
