@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { ActionButton } from "@/components/legacy/action-button";
+import { createGroupAction } from "@/app/mygroups/actions";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -56,9 +57,17 @@ export default async function MyGroupsPage() {
             <section className="rounded-lg border border-slate-800 bg-slate-900 p-6">
               <h2 className="text-xl font-semibold text-white">Welcome back, {data.userName}</h2>
               <p className="mt-2 text-slate-300">This page mirrors your legacy groups hub and links into each group dashboard.</p>
-              <div className="mt-4">
-                <ActionButton label="Create Group" icon="+" variant="mint" />
-              </div>
+              <form action={createGroupAction} className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <input
+                  name="name"
+                  type="text"
+                  required
+                  minLength={2}
+                  placeholder="New group name"
+                  className="h-11 rounded-md border border-slate-700 bg-slate-950 px-3 text-slate-100 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                />
+                <ActionButton label="Create Group" icon="+" variant="mint" submit />
+              </form>
             </section>
             <section className="grid gap-4 md:grid-cols-2">
               {data.groups.map((group) => (

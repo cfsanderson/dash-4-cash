@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { ActionButton } from "@/components/legacy/action-button";
 import { LeaderboardTable } from "@/components/legacy/leaderboard-table";
+import { createInvitationAction } from "@/app/mygroups/actions";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +15,7 @@ async function getGroup(id: string) {
         memberships: { include: { user: { include: { activitySnapshots: true } } } },
         dashes: { orderBy: { createdAt: "desc" }, take: 1 },
         pledges: true,
+        invitations: { orderBy: { createdAt: "desc" }, take: 5 },
       },
     });
   } catch {
@@ -65,10 +67,58 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
             <p className="mt-1 text-2xl font-semibold">${(totalPledgedCents / 100).toFixed(2)}</p>
           </article>
         </section>
-        <div className="flex flex-wrap gap-3">
-          <ActionButton label="Add Members" icon="+" variant="mint" />
-          <ActionButton label="Donate" icon="$" variant="slime" />
+        <form action={createInvitationAction} className="grid gap-3 rounded-lg border border-slate-800 bg-slate-900 p-6 md:grid-cols-2">
+          <input type="hidden" name="groupId" value={group.id} />
+          <div>
+            <p className="mb-2 text-xs uppercase tracking-[0.2em] text-slate-400">Invite Name</p>
+            <input
+              name="invitedName"
+              type="text"
+              required
+              placeholder="Runner name"
+              className="h-11 w-full rounded-md border border-slate-700 bg-slate-950 px-3 text-slate-100 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+            />
+          </div>
+          <div>
+            <p className="mb-2 text-xs uppercase tracking-[0.2em] text-slate-400">Invite Email</p>
+            <input
+              name="invitedEmail"
+              type="email"
+              required
+              placeholder="friend@example.com"
+              className="h-11 w-full rounded-md border border-slate-700 bg-slate-950 px-3 text-slate-100 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+            />
+          </div>
+          <div className="md:col-span-2">
+            <p className="mb-2 text-xs uppercase tracking-[0.2em] text-slate-400">Message (optional)</p>
+            <textarea
+              name="message"
+              rows={3}
+              placeholder="Join our next dash and run with purpose."
+              className="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+            />
+          </div>
+          <div className="md:col-span-2 flex flex-wrap gap-3">
+            <ActionButton label="Add Members" icon="+" variant="mint" submit />
+            <ActionButton label="Donate" icon="$" variant="slime" />
+          </div>
+        </form>
+
+        <div className="rounded-lg border border-slate-800 bg-slate-900 p-6">
+          <h3 className="text-lg font-semibold uppercase tracking-wide text-white">Recent Invitations</h3>
+          {group.invitations.length === 0 ? (
+            <p className="mt-2 text-slate-400">No invitations yet.</p>
+          ) : (
+            <ul className="mt-3 space-y-2">
+              {group.invitations.map((invitation) => (
+                <li key={invitation.id} className="rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-300">
+                  {invitation.invitedName} ({invitation.invitedEmail})
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
+
         <LeaderboardTable members={members} />
       </main>
       <SiteFooter />

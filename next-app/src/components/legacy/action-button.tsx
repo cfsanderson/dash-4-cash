@@ -2,6 +2,7 @@ type ActionButtonProps = {
   label: string;
   icon?: string;
   variant?: "slime" | "mint" | "salmon";
+  submit?: boolean;
 };
 
 const variantClasses: Record<NonNullable<ActionButtonProps["variant"]>, string> = {
@@ -10,10 +11,10 @@ const variantClasses: Record<NonNullable<ActionButtonProps["variant"]>, string> 
   salmon: "bg-rose-400 text-white hover:bg-rose-300",
 };
 
-export function ActionButton({ label, icon = "→", variant = "slime" }: ActionButtonProps) {
+export function ActionButton({ label, icon = "→", variant = "slime", submit = false }: ActionButtonProps) {
   return (
     <button
-      type="button"
+      type={submit ? "submit" : "button"}
       className={`group relative inline-flex h-11 w-48 overflow-hidden rounded-md font-semibold uppercase tracking-wide transition ${variantClasses[variant]}`}
     >
       <span className="flex w-[72%] items-center justify-center border-r border-black/20 transition group-hover:-translate-x-full">
