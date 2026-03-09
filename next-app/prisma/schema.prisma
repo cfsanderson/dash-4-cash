@@ -1,0 +1,177 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MembershipRole {
+  OWNER
+  MEMBER
+}
+
+enum DashKind {
+  PERIOD
+  RACE
+}
+
+enum DashMetric {
+  MILES
+  MINUTES
+}
+
+enum DashStatus {
+  DRAFT
+  ACTIVE
+  COMPLETED
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+}
+
+enum PledgeStatus {
+  PLEDGED
+  CHARGED
+  DISBURSED
+}
+
+model User {
+  id                String             @id @default(cuid())
+  email             String             @unique
+  name              String
+  imageUrl          String?
+  preferredCharity  String?
+  stravaAthleteId   String?
+  stravaAccessToken String?
+  stravaRefreshToken String?
+  stravaExpiresAt   DateTime?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  ownedGroups       Group[]            @relation("GroupOwner")
+  memberships       Membership[]
+  createdDashes     Dash[]             @relation("DashCreator")
+  wonDashes         Dash[]             @relation("DashWinner")
+  activitySnapshots ActivitySnapshot[]
+  pledges           Pledge[]
+  sentInvitations   Invitation[]       @relation("InvitationInviter")
+  acceptedInvites   Invitation[]       @relation("InvitationInvitee")
+}
+
+model Group {
+  id          String       @id @default(cuid())
+  name        String
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  ownerId     String
+
+  owner       User         @relation("GroupOwner", fields: [ownerId], references: [id])
+  memberships Membership[]
+  dashes      Dash[]
+  pledges     Pledge[]
+  invitations Invitation[]
+}
+
+model Membership {
+  id        String         @id @default(cuid())
+  role      MembershipRole @default(MEMBER)
+  userId    String
+  groupId   String
+  joinedAt  DateTime       @default(now())
+
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  group     Group          @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, groupId])
+  @@index([groupId, role])
+}
+
+model Dash {
+  id          String      @id @default(cuid())
+  title       String
+  kind        DashKind
+  metric      DashMetric
+  status      DashStatus  @default(DRAFT)
+  startsAt    DateTime
+  endsAt      DateTime
+  raceName    String?
+  createdAt   DateTime    @default(now())
+  finalizedAt DateTime?
+  groupId     String
+  createdById String
+  winnerUserId String?
+
+  group       Group       @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  createdBy   User        @relation("DashCreator", fields: [createdById], references: [id])
+  winner      User?       @relation("DashWinner", fields: [winnerUserId], references: [id])
+  snapshots   ActivitySnapshot[]
+  pledges     Pledge[]
+
+  @@index([groupId, status, startsAt])
+}
+
+model ActivitySnapshot {
+  id            String    @id @default(cuid())
+  capturedAt    DateTime  @default(now())
+  miles         Decimal   @db.Decimal(8, 2)
+  movingMinutes Int
+  userId        String
+  dashId        String?
+
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dash          Dash?     @relation(fields: [dashId], references: [id], onDelete: SetNull)
+
+  @@index([userId, capturedAt])
+}
+
+model Invitation {
+  id            String           @id @default(cuid())
+  invitedEmail  String
+  invitedName   String
+  message       String?
+  status        InvitationStatus @default(PENDING)
+  token         String           @unique
+  expiresAt     DateTime?
+  createdAt     DateTime         @default(now())
+  groupId       String
+  inviterId     String?
+  inviteeUserId String?
+
+  group         Group            @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  inviter       User?            @relation("InvitationInviter", fields: [inviterId], references: [id])
+  inviteeUser   User?            @relation("InvitationInvitee", fields: [inviteeUserId], references: [id])
+
+  @@index([groupId, status])
+}
+
+model Pledge {
+  id            String       @id @default(cuid())
+  amountCents   Int
+  charityKey    String
+  status        PledgeStatus @default(PLEDGED)
+  createdAt     DateTime     @default(now())
+  chargedAt     DateTime?
+  disbursedAt   DateTime?
+  userId        String
+  groupId       String
+  dashId        String?
+
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  group         Group        @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  dash          Dash?        @relation(fields: [dashId], references: [id], onDelete: SetNull)
+
+  @@index([groupId, status])
+  @@index([userId, createdAt])
+}
