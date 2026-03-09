@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { ActionButton } from "@/components/legacy/action-button";
 import { LeaderboardTable } from "@/components/legacy/leaderboard-table";
-import { createInvitationAction, deleteGroupAction, leaveGroupAction } from "@/app/mygroups/actions";
+import { createDashAction, createInvitationAction, deleteGroupAction, leaveGroupAction } from "@/app/mygroups/actions";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +14,7 @@ async function getGroup(id: string) {
         where: { id },
         include: {
           memberships: { include: { user: { include: { activitySnapshots: true } } } },
-          dashes: { orderBy: { createdAt: "desc" }, take: 1 },
+          dashes: { orderBy: { createdAt: "desc" }, take: 5 },
           pledges: true,
           invitations: { orderBy: { createdAt: "desc" }, take: 5 },
         },
@@ -83,6 +83,78 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
             <p className="mt-1 text-2xl font-semibold">${(totalPledgedCents / 100).toFixed(2)}</p>
           </article>
         </section>
+
+        {group.myMembership?.role === "OWNER" ? (
+          <section className="rounded-lg border border-slate-800 bg-slate-900 p-6">
+            <h3 className="text-lg font-semibold uppercase tracking-wide text-white">Create Dash</h3>
+            <form action={createDashAction} className="mt-4 grid gap-3 md:grid-cols-2">
+              <input type="hidden" name="groupId" value={group.id} />
+              <div className="md:col-span-2">
+                <p className="mb-2 text-xs uppercase tracking-[0.2em] text-slate-400">Title</p>
+                <input
+                  name="title"
+                  type="text"
+                  required
+                  minLength={2}
+                  placeholder="April Group Dash"
+                  className="h-11 w-full rounded-md border border-slate-700 bg-slate-950 px-3 text-slate-100 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                />
+              </div>
+              <div>
+                <p className="mb-2 text-xs uppercase tracking-[0.2em] text-slate-400">Kind</p>
+                <select
+                  name="kind"
+                  defaultValue="PERIOD"
+                  className="h-11 w-full rounded-md border border-slate-700 bg-slate-950 px-3 text-slate-100 focus:border-emerald-400 focus:outline-none"
+                >
+                  <option value="PERIOD">Period</option>
+                  <option value="RACE">Race</option>
+                </select>
+              </div>
+              <div>
+                <p className="mb-2 text-xs uppercase tracking-[0.2em] text-slate-400">Metric</p>
+                <select
+                  name="metric"
+                  defaultValue="MILES"
+                  className="h-11 w-full rounded-md border border-slate-700 bg-slate-950 px-3 text-slate-100 focus:border-emerald-400 focus:outline-none"
+                >
+                  <option value="MILES">Miles</option>
+                  <option value="MINUTES">Minutes</option>
+                </select>
+              </div>
+              <div>
+                <p className="mb-2 text-xs uppercase tracking-[0.2em] text-slate-400">Starts At</p>
+                <input
+                  name="startsAt"
+                  type="datetime-local"
+                  required
+                  className="h-11 w-full rounded-md border border-slate-700 bg-slate-950 px-3 text-slate-100 focus:border-emerald-400 focus:outline-none"
+                />
+              </div>
+              <div>
+                <p className="mb-2 text-xs uppercase tracking-[0.2em] text-slate-400">Ends At</p>
+                <input
+                  name="endsAt"
+                  type="datetime-local"
+                  required
+                  className="h-11 w-full rounded-md border border-slate-700 bg-slate-950 px-3 text-slate-100 focus:border-emerald-400 focus:outline-none"
+                />
+              </div>
+              <div className="md:col-span-2">
+                <p className="mb-2 text-xs uppercase tracking-[0.2em] text-slate-400">Race Name (optional)</p>
+                <input
+                  name="raceName"
+                  type="text"
+                  placeholder="City Half Marathon"
+                  className="h-11 w-full rounded-md border border-slate-700 bg-slate-950 px-3 text-slate-100 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                />
+              </div>
+              <div className="md:col-span-2">
+                <ActionButton label="Create Dash" icon="▶" variant="mint" submit />
+              </div>
+            </form>
+          </section>
+        ) : null}
         <form action={createInvitationAction} className="grid gap-3 rounded-lg border border-slate-800 bg-slate-900 p-6 md:grid-cols-2">
           <input type="hidden" name="groupId" value={group.id} />
           <div>
@@ -143,6 +215,20 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
               {group.invitations.map((invitation) => (
                 <li key={invitation.id} className="rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-300">
                   {invitation.invitedName} ({invitation.invitedEmail})
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <div className="rounded-lg border border-slate-800 bg-slate-900 p-6">
+          <h3 className="text-lg font-semibold uppercase tracking-wide text-white">Recent Dashes</h3>
+          {group.dashes.length === 0 ? (
+            <p className="mt-2 text-slate-400">No dashes yet.</p>
+          ) : (
+            <ul className="mt-3 space-y-2">
+              {group.dashes.map((item) => (
+                <li key={item.id} className="rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-300">
+                  {item.title} • {item.kind} • {item.metric} • {item.status}
                 </li>
               ))}
             </ul>

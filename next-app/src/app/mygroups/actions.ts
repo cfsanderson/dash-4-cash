@@ -118,3 +118,55 @@ export async function leaveGroupAction(formData: FormData) {
   revalidatePath("/mygroups");
   revalidatePath(`/mygroups/${groupId}`);
 }
+
+export async function createDashAction(formData: FormData) {
+  const groupId = readString(formData, "groupId");
+  const title = readString(formData, "title");
+  const kind = readString(formData, "kind");
+  const metric = readString(formData, "metric");
+  const startsAtRaw = readString(formData, "startsAt");
+  const endsAtRaw = readString(formData, "endsAt");
+  const raceName = readString(formData, "raceName");
+
+  if (!groupId || title.length < 2 || !startsAtRaw || !endsAtRaw) {
+    return;
+  }
+
+  if (!["PERIOD", "RACE"].includes(kind) || !["MILES", "MINUTES"].includes(metric)) {
+    return;
+  }
+
+  const startsAt = new Date(startsAtRaw);
+  const endsAt = new Date(endsAtRaw);
+  if (Number.isNaN(startsAt.getTime()) || Number.isNaN(endsAt.getTime()) || startsAt >= endsAt) {
+    return;
+  }
+
+  const actingUser = await prisma.user.findFirst({ orderBy: { createdAt: "asc" } });
+  if (!actingUser) {
+    return;
+  }
+
+  const membership = await prisma.membership.findUnique({
+    where: { userId_groupId: { userId: actingUser.id, groupId } },
+  });
+  if (!membership || membership.role !== "OWNER") {
+    return;
+  }
+
+  await prisma.dash.create({
+    data: {
+      groupId,
+      createdById: actingUser.id,
+      title,
+      kind: kind as "PERIOD" | "RACE",
+      metric: metric as "MILES" | "MINUTES",
+      status: "ACTIVE",
+      startsAt,
+      endsAt,
+      raceName: raceName || null,
+    },
+  });
+
+  revalidatePath(`/mygroups/${groupId}`);
+}
