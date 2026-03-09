@@ -32,6 +32,10 @@ Move the modern app toward the look and flow of the legacy Dash 4 Cash frontend 
   - donations panel composition
   - reusable stats table block
   - reusable leaderboard rows with progress bars
+- Added homepage section parity flow:
+  - `What Is`, `Donate`, `Dash`, `Track`, and `Ready` landing sections
+  - anchor-based navigation links in site header
+  - smooth scrolling behavior for section jumps
 
 ## Data and routes now available
 

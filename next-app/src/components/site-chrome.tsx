@@ -1,12 +1,13 @@
 import Link from "next/link";
 
 const links = [
-  { href: "/", label: "Home" },
+  { href: "/#whatisD4C", label: "What Is" },
+  { href: "/#donate", label: "Donate" },
+  { href: "/#dash", label: "Dash" },
+  { href: "/#track", label: "Track" },
+  { href: "/#ready", label: "Get Started" },
   { href: "/profile", label: "My Profile" },
   { href: "/mygroups", label: "My Groups" },
-  { href: "/help", label: "Help" },
-  { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
 ];
 
 export function SiteHeader() {

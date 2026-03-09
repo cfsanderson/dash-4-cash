@@ -34,6 +34,12 @@ export default async function Home() {
               >
                 My Groups
               </Link>
+              <a
+                href="#whatisD4C"
+                className="rounded-md border border-slate-400 px-4 py-2 font-medium text-white transition hover:bg-slate-800"
+              >
+                Explore
+              </a>
             </div>
           </div>
         </section>
@@ -57,7 +63,7 @@ export default async function Home() {
           </article>
         </section>
 
-        <section className="mx-auto grid w-full max-w-6xl gap-4 px-6 pb-6 md:grid-cols-2">
+        <section className="mx-auto grid w-full max-w-6xl gap-4 px-6 py-10 md:grid-cols-2">
           <article className="rounded-lg border border-slate-800 bg-slate-900 p-6">
             <h2 className="text-2xl font-semibold text-lime-200">Donate</h2>
             <p className="mt-2 text-slate-300">
@@ -85,22 +91,100 @@ export default async function Home() {
           </article>
         </section>
 
-        <section className="mx-auto grid w-full max-w-6xl gap-4 px-6 pb-14 lg:grid-cols-4">
-          <article className="rounded-lg border border-slate-800 bg-slate-900 p-5 lg:col-span-2">
-            <h3 className="text-xl font-semibold text-white">What is Dash 4 Cash?</h3>
-            <p className="mt-2 text-slate-300">
-              Dash 4 Cash is a social fitness platform where group accountability and friendly competition drive
-              healthier habits while supporting charitable causes.
+        <section id="whatisD4C" className="border-y border-slate-800 bg-slate-900/50 px-6 py-16">
+          <div className="mx-auto grid w-full max-w-6xl gap-5 md:grid-cols-3">
+            <article className="rounded-lg border border-slate-800 bg-slate-900 p-6 md:col-span-2">
+              <p className="text-xs uppercase tracking-[0.2em] text-slate-400">What Is Dash 4 Cash</p>
+              <h2 className="mt-3 text-3xl font-semibold text-lime-200">A social running challenge with impact</h2>
+              <p className="mt-3 max-w-3xl leading-relaxed text-slate-300">
+                Dash 4 Cash helps runners stay motivated through group accountability and competition. Members pledge
+                small amounts, race on agreed metrics, and direct funds to meaningful charities.
+              </p>
+            </article>
+            <article className="rounded-lg border border-slate-800 bg-slate-900 p-6">
+              <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Current Seed</p>
+              <div className="mt-4 space-y-2">
+                <p className="text-slate-200">Users: {dashboard.users}</p>
+                <p className="text-slate-200">Groups: {dashboard.groups}</p>
+                <p className="text-slate-200">Active Dashes: {dashboard.activeDashes}</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="donate" className="px-6 py-16">
+          <div className="mx-auto grid w-full max-w-6xl gap-5 md:grid-cols-2">
+            <article className="rounded-lg border border-slate-800 bg-slate-900 p-6">
+              <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Donate</p>
+              <h2 className="mt-3 text-3xl font-semibold text-amber-200">Choose a cause and pledge</h2>
+              <p className="mt-3 leading-relaxed text-slate-300">
+                Start small or go big. During each dash, every member contributes to a shared donation pool aligned
+                with the challenge.
+              </p>
+            </article>
+            <article className="rounded-lg border border-slate-800 bg-slate-900 p-6">
+              <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Pool Snapshot</p>
+              <p className="mt-3 text-4xl font-semibold text-lime-200">${(dashboard.pledgedCents / 100).toFixed(2)}</p>
+              <p className="mt-2 text-slate-300">Current pledged total in seeded local data.</p>
+            </article>
+          </div>
+        </section>
+
+        <section id="dash" className="border-y border-slate-800 bg-slate-900/40 px-6 py-16">
+          <div className="mx-auto w-full max-w-6xl rounded-lg border border-slate-800 bg-slate-900 p-6">
+            <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Dash</p>
+            <h2 className="mt-3 text-3xl font-semibold text-emerald-300">Log your runs and build momentum</h2>
+            <p className="mt-3 max-w-4xl leading-relaxed text-slate-300">
+              Dashes can be period-based or race-based. Each challenge tracks miles or moving minutes and keeps everyone
+              focused on a shared goal.
             </p>
-          </article>
-          <article className="rounded-lg border border-slate-800 bg-slate-900 p-5">
-            <h3 className="text-xl font-semibold text-emerald-300">Dash</h3>
-            <p className="mt-2 text-slate-300">Record runs and watch your score update in miles or minutes.</p>
-          </article>
-          <article className="rounded-lg border border-slate-800 bg-slate-900 p-5">
-            <h3 className="text-xl font-semibold text-amber-200">Compete</h3>
-            <p className="mt-2 text-slate-300">Group leaderboard shows progress and final winner at dash close.</p>
-          </article>
+          </div>
+        </section>
+
+        <section id="track" className="px-6 py-16">
+          <div className="mx-auto grid w-full max-w-6xl gap-5 lg:grid-cols-3">
+            <article className="rounded-lg border border-slate-800 bg-slate-900 p-6 lg:col-span-2">
+              <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Track</p>
+              <h2 className="mt-3 text-3xl font-semibold text-rose-300">Compete on the leaderboard</h2>
+              <p className="mt-3 leading-relaxed text-slate-300">
+                Follow personal stats and group standings throughout the dash. At the finish, the winner directs the
+                pooled donation to their selected charity.
+              </p>
+            </article>
+            <article className="rounded-lg border border-slate-800 bg-slate-900 p-6">
+              <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Where To Next</p>
+              <div className="mt-4 space-y-2 text-slate-200">
+                <p>
+                  <Link href="/profile" className="hover:text-lime-200">
+                    Go to My Profile
+                  </Link>
+                </p>
+                <p>
+                  <Link href="/mygroups" className="hover:text-lime-200">
+                    Go to My Groups
+                  </Link>
+                </p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="ready" className="border-t border-slate-800 bg-gradient-to-r from-slate-900 to-slate-800 px-6 py-16">
+          <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div>
+              <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Ready</p>
+              <h2 className="mt-2 text-3xl font-semibold text-white">Ready to get started?</h2>
+              <p className="mt-2 text-slate-300">Jump into your profile and begin your next dash.</p>
+            </div>
+            <div className="flex gap-3">
+              <Link href="/profile" className="rounded-md bg-lime-300 px-4 py-2 font-medium text-slate-950 hover:bg-lime-200">
+                Start Dash
+              </Link>
+              <Link href="/mygroups" className="rounded-md border border-slate-500 px-4 py-2 font-medium text-white hover:bg-slate-700">
+                Open Groups
+              </Link>
+            </div>
+          </div>
         </section>
       </main>
       <SiteFooter />
