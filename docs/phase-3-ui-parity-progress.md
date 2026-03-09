@@ -22,6 +22,11 @@ Move the modern app toward the look and flow of the legacy Dash 4 Cash frontend 
 - Added placeholder informational pages so nav links are functional:
   - `about`, `contact`, `help`
 - Brought legacy palette tokens into global CSS for continuity.
+- Added first visual polish pass:
+  - stronger typography hierarchy and uppercase headings
+  - updated gradient headers and card depth
+  - profile stat progress bars and goal indicators
+  - richer home content sections to better mirror legacy product narrative
 
 ## Data and routes now available
 

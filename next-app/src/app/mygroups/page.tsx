@@ -41,8 +41,8 @@ export default async function MyGroupsPage() {
     <div className="flex min-h-screen flex-col bg-slate-950 text-slate-100">
       <SiteHeader />
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-6 py-10">
-        <header className="rounded-lg border border-slate-800 bg-slate-900 p-6">
-          <h1 className="text-4xl font-semibold text-emerald-300">My Groups</h1>
+        <header className="rounded-lg border border-slate-800 bg-gradient-to-r from-slate-900 to-slate-800 p-6">
+          <h1 className="text-4xl font-semibold uppercase tracking-wide text-emerald-300">My Groups</h1>
           <p className="mt-2 text-slate-300">Create and manage group challenges, then invite friends to join your dash.</p>
         </header>
 
@@ -55,10 +55,18 @@ export default async function MyGroupsPage() {
             <section className="rounded-lg border border-slate-800 bg-slate-900 p-6">
               <h2 className="text-xl font-semibold text-white">Welcome back, {data.userName}</h2>
               <p className="mt-2 text-slate-300">This page mirrors your legacy groups hub and links into each group dashboard.</p>
+              <div className="mt-4">
+                <button className="rounded-md bg-emerald-300 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-emerald-200">
+                  Create New Group
+                </button>
+              </div>
             </section>
             <section className="grid gap-4 md:grid-cols-2">
               {data.groups.map((group) => (
-                <article key={group.id} className="rounded-lg border border-slate-800 bg-slate-900 p-6">
+                <article
+                  key={group.id}
+                  className="rounded-lg border border-slate-800 bg-slate-900 p-6 shadow-[0_10px_24px_-14px_rgba(0,0,0,0.8)]"
+                >
                   <h3 className="text-2xl font-semibold text-rose-300">{group.name}</h3>
                   <p className="mt-2 text-slate-300">{group.memberships.length} member(s)</p>
                   <div className="mt-4 flex gap-3">

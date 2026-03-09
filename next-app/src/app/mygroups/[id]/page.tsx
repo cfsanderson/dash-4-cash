@@ -34,8 +34,8 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
     <div className="flex min-h-screen flex-col bg-slate-950 text-slate-100">
       <SiteHeader />
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-6 py-10">
-        <header className="rounded-lg border border-slate-800 bg-slate-900 p-6">
-          <h1 className="text-4xl font-semibold text-amber-200">{group.name}</h1>
+        <header className="rounded-lg border border-slate-800 bg-gradient-to-r from-slate-900 to-slate-800 p-6">
+          <h1 className="text-4xl font-semibold uppercase tracking-wide text-amber-200">{group.name}</h1>
           <p className="mt-2 text-slate-300">Group leaderboard and dash snapshot.</p>
         </header>
 
@@ -55,7 +55,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
         </section>
 
         <section className="rounded-lg border border-slate-800 bg-slate-900 p-6">
-          <h2 className="text-2xl font-semibold text-rose-300">Leaderboard</h2>
+          <h2 className="text-2xl font-semibold uppercase tracking-wide text-rose-300">Leaderboard</h2>
           <div className="mt-4 space-y-3">
             {group.memberships.map((membership) => (
               <div key={membership.id} className="flex items-center justify-between rounded-md border border-slate-700 bg-slate-950 p-3">

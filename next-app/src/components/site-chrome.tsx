@@ -12,13 +12,16 @@ const links = [
 export function SiteHeader() {
   return (
     <header className="border-b border-slate-800 bg-slate-950/95 backdrop-blur">
-      <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-4">
-        <Link href="/" className="text-xl font-semibold tracking-wide text-lime-200">
-          Dash 4 Cash
-        </Link>
-        <nav className="flex flex-wrap items-center gap-4 text-sm text-slate-300">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-6 py-4 md:flex-row md:items-center md:justify-between">
+        <div className="flex items-end gap-3">
+          <Link href="/" className="text-2xl font-semibold uppercase tracking-wider text-lime-200">
+            Dash 4 Cash
+          </Link>
+          <span className="hidden text-xs uppercase tracking-[0.2em] text-slate-400 sm:inline">Run. Compete. Give.</span>
+        </div>
+        <nav className="flex flex-wrap items-center gap-4 text-xs uppercase tracking-wider text-slate-300 md:text-sm">
           {links.map((link) => (
-            <Link key={link.href} href={link.href} className="transition hover:text-white">
+            <Link key={link.href} href={link.href} className="transition hover:text-lime-200">
               {link.label}
             </Link>
           ))}
@@ -33,11 +36,12 @@ export function SiteFooter() {
     <footer className="border-t border-slate-800 bg-slate-950">
       <div className="mx-auto grid w-full max-w-6xl gap-6 px-6 py-10 text-sm text-slate-300 sm:grid-cols-3">
         <div>
-          <h3 className="text-base font-semibold text-white">Dash 4 Cash</h3>
+          <h3 className="text-base font-semibold uppercase tracking-wider text-white">Dash 4 Cash</h3>
           <p className="mt-2">Run with purpose. Support causes that matter.</p>
+          <p className="mt-2 text-xs text-slate-400">&copy; 2026 Caleb Frost Sanderson</p>
         </div>
         <div>
-          <h3 className="text-base font-semibold text-white">Menu</h3>
+          <h3 className="text-base font-semibold uppercase tracking-wider text-white">Menu</h3>
           <ul className="mt-2 space-y-1">
             <li>
               <Link href="/profile" className="hover:text-white">
@@ -57,7 +61,7 @@ export function SiteFooter() {
           </ul>
         </div>
         <div>
-          <h3 className="text-base font-semibold text-white">Status</h3>
+          <h3 className="text-base font-semibold uppercase tracking-wider text-white">Status</h3>
           <p className="mt-2">Portfolio build: local-first rebuild in progress.</p>
         </div>
       </div>

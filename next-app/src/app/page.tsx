@@ -11,13 +11,13 @@ export default async function Home() {
     <div className="flex min-h-screen flex-col bg-slate-950 text-slate-100">
       <SiteHeader />
       <main className="flex-1">
-        <section className="relative border-b border-slate-800 bg-[radial-gradient(circle_at_top,_#2a6f68_0%,_#10232e_45%,_#0b111c_100%)] px-6 py-20">
+        <section className="relative border-b border-slate-800 bg-[radial-gradient(circle_at_top,_#2a6f68_0%,_#10232e_45%,_#0b111c_100%)] px-6 py-24">
           <div className="mx-auto flex w-full max-w-6xl flex-col gap-7">
-            <p className="inline-block w-fit rounded-full bg-lime-300/20 px-3 py-1 text-sm text-lime-200">
+            <p className="inline-block w-fit rounded-full bg-lime-300/20 px-3 py-1 text-xs uppercase tracking-[0.2em] text-lime-200">
               Dash 4 Cash
             </p>
-            <h1 className="text-5xl font-semibold tracking-tight text-white">Run with purpose.</h1>
-            <p className="max-w-2xl text-lg text-slate-200">
+            <h1 className="text-5xl font-semibold tracking-tight text-white md:text-6xl">Run with purpose.</h1>
+            <p className="max-w-3xl text-lg leading-relaxed text-slate-200">
               Build a group, set your dash goal, compete on miles or minutes, and direct group donations to the
               winner&apos;s preferred charity.
             </p>
@@ -57,7 +57,7 @@ export default async function Home() {
           </article>
         </section>
 
-        <section className="mx-auto grid w-full max-w-6xl gap-4 px-6 pb-14 md:grid-cols-2">
+        <section className="mx-auto grid w-full max-w-6xl gap-4 px-6 pb-6 md:grid-cols-2">
           <article className="rounded-lg border border-slate-800 bg-slate-900 p-6">
             <h2 className="text-2xl font-semibold text-lime-200">Donate</h2>
             <p className="mt-2 text-slate-300">
@@ -82,6 +82,24 @@ export default async function Home() {
               </p>
             )}
             <p className="mt-2 text-slate-400">Viewing as: {dashboard.userName}</p>
+          </article>
+        </section>
+
+        <section className="mx-auto grid w-full max-w-6xl gap-4 px-6 pb-14 lg:grid-cols-4">
+          <article className="rounded-lg border border-slate-800 bg-slate-900 p-5 lg:col-span-2">
+            <h3 className="text-xl font-semibold text-white">What is Dash 4 Cash?</h3>
+            <p className="mt-2 text-slate-300">
+              Dash 4 Cash is a social fitness platform where group accountability and friendly competition drive
+              healthier habits while supporting charitable causes.
+            </p>
+          </article>
+          <article className="rounded-lg border border-slate-800 bg-slate-900 p-5">
+            <h3 className="text-xl font-semibold text-emerald-300">Dash</h3>
+            <p className="mt-2 text-slate-300">Record runs and watch your score update in miles or minutes.</p>
+          </article>
+          <article className="rounded-lg border border-slate-800 bg-slate-900 p-5">
+            <h3 className="text-xl font-semibold text-amber-200">Compete</h3>
+            <p className="mt-2 text-slate-300">Group leaderboard shows progress and final winner at dash close.</p>
           </article>
         </section>
       </main>
