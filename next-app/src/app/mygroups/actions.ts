@@ -219,8 +219,12 @@ export async function finalizeDashAction(formData: FormData) {
   });
 
   const scoreMap = new Map<string, number>();
+  const joinedAtMap = new Map<string, Date>();
   for (const memberId of memberIds) {
     scoreMap.set(memberId, 0);
+  }
+  for (const membership of dash.group.memberships) {
+    joinedAtMap.set(membership.userId, membership.joinedAt);
   }
 
   for (const snapshot of snapshots) {
@@ -230,7 +234,17 @@ export async function finalizeDashAction(formData: FormData) {
     scoreMap.set(snapshot.userId, next);
   }
 
-  const sorted = Array.from(scoreMap.entries()).sort((a, b) => b[1] - a[1]);
+  const sorted = Array.from(scoreMap.entries()).sort((a, b) => {
+    if (b[1] !== a[1]) {
+      return b[1] - a[1];
+    }
+    const aJoinedAt = joinedAtMap.get(a[0])?.getTime() ?? Number.MAX_SAFE_INTEGER;
+    const bJoinedAt = joinedAtMap.get(b[0])?.getTime() ?? Number.MAX_SAFE_INTEGER;
+    if (aJoinedAt !== bJoinedAt) {
+      return aJoinedAt - bJoinedAt;
+    }
+    return a[0].localeCompare(b[0]);
+  });
   const winnerUserId = sorted[0]?.[0] ?? null;
 
   await prisma.dash.update({

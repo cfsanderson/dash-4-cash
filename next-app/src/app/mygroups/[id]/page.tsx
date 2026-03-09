@@ -59,6 +59,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
 
   const totalPledgedCents = group.pledges.reduce((acc, pledge) => acc + pledge.amountCents, 0);
   const dash = group.dashes[0];
+  const activeDash = group.dashes.find((item) => item.status === "ACTIVE") ?? null;
   const members = group.memberships.map((membership) => {
     const miles = membership.user.activitySnapshots.reduce((acc, snapshot) => acc + Number(snapshot.miles), 0);
     return {
@@ -69,6 +70,28 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
       milesMonth: miles,
     };
   });
+  const preview = activeDash
+    ? group.memberships
+        .map((membership) => {
+          const snapshots = membership.user.activitySnapshots.filter((snapshot) => snapshot.dashId === activeDash.id);
+          const score =
+            activeDash.metric === "MILES"
+              ? snapshots.reduce((acc, snapshot) => acc + Number(snapshot.miles), 0)
+              : snapshots.reduce((acc, snapshot) => acc + Number(snapshot.movingMinutes), 0);
+          return {
+            userId: membership.userId,
+            name: membership.user.name,
+            joinedAt: membership.joinedAt.getTime(),
+            score,
+          };
+        })
+        .sort((a, b) => {
+          if (b.score !== a.score) return b.score - a.score;
+          if (a.joinedAt !== b.joinedAt) return a.joinedAt - b.joinedAt;
+          return a.userId.localeCompare(b.userId);
+        })
+    : [];
+  const hasTieForFirst = preview.length > 1 && preview[0].score === preview[1].score;
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-950 text-slate-100">
@@ -96,6 +119,40 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
             <p className="mt-1 text-2xl font-semibold">${(totalPledgedCents / 100).toFixed(2)}</p>
           </article>
         </section>
+
+        {activeDash ? (
+          <section className="rounded-lg border border-slate-800 bg-slate-900 p-6">
+            <h3 className="text-lg font-semibold uppercase tracking-wide text-white">Winner Preview</h3>
+            <p className="mt-2 text-sm text-slate-300">
+              Active dash: <span className="font-semibold">{activeDash.title}</span> ({activeDash.metric})
+            </p>
+            {preview.length === 0 ? (
+              <p className="mt-3 text-slate-400">No scores yet for this dash.</p>
+            ) : (
+              <>
+                <ol className="mt-3 space-y-2">
+                  {preview.map((entry, index) => (
+                    <li key={entry.userId} className="rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-300">
+                      <span className="mr-2 text-slate-400">#{index + 1}</span>
+                      <span className="font-medium text-white">{entry.name}</span>
+                      <span className="ml-2">
+                        {activeDash.metric === "MILES" ? `${entry.score.toFixed(1)} mi` : `${Math.round(entry.score)} min`}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+                <p className="mt-3 text-xs text-slate-400">
+                  Tie-break rule: highest score wins; ties go to earliest group join date; final tie uses user id sort.
+                </p>
+                {hasTieForFirst ? (
+                  <p className="mt-2 text-xs text-amber-300">
+                    A tie is currently present for first place. Finalization applies the tie-break rule above.
+                  </p>
+                ) : null}
+              </>
+            )}
+          </section>
+        ) : null}
 
         {group.myMembership?.role === "OWNER" ? (
           <section className="rounded-lg border border-slate-800 bg-slate-900 p-6">
