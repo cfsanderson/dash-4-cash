@@ -170,3 +170,77 @@ export async function createDashAction(formData: FormData) {
 
   revalidatePath(`/mygroups/${groupId}`);
 }
+
+export async function finalizeDashAction(formData: FormData) {
+  const dashId = readString(formData, "dashId");
+  if (!dashId) {
+    return;
+  }
+
+  const actingUser = await prisma.user.findFirst({ orderBy: { createdAt: "asc" } });
+  if (!actingUser) {
+    return;
+  }
+
+  const dash = await prisma.dash.findUnique({
+    where: { id: dashId },
+    include: {
+      group: {
+        include: {
+          memberships: true,
+        },
+      },
+    },
+  });
+
+  if (!dash) {
+    return;
+  }
+
+  const ownerMembership = dash.group.memberships.find((membership) => membership.userId === actingUser.id);
+  if (!ownerMembership || ownerMembership.role !== "OWNER") {
+    return;
+  }
+
+  if (dash.status !== "ACTIVE") {
+    return;
+  }
+
+  const memberIds = dash.group.memberships.map((membership) => membership.userId);
+  if (memberIds.length === 0) {
+    return;
+  }
+
+  const snapshots = await prisma.activitySnapshot.findMany({
+    where: {
+      dashId: dash.id,
+      userId: { in: memberIds },
+    },
+  });
+
+  const scoreMap = new Map<string, number>();
+  for (const memberId of memberIds) {
+    scoreMap.set(memberId, 0);
+  }
+
+  for (const snapshot of snapshots) {
+    const previous = scoreMap.get(snapshot.userId) ?? 0;
+    const next =
+      dash.metric === "MILES" ? previous + Number(snapshot.miles) : previous + Number(snapshot.movingMinutes);
+    scoreMap.set(snapshot.userId, next);
+  }
+
+  const sorted = Array.from(scoreMap.entries()).sort((a, b) => b[1] - a[1]);
+  const winnerUserId = sorted[0]?.[0] ?? null;
+
+  await prisma.dash.update({
+    where: { id: dash.id },
+    data: {
+      status: "COMPLETED",
+      finalizedAt: new Date(),
+      winnerUserId,
+    },
+  });
+
+  revalidatePath(`/mygroups/${dash.groupId}`);
+}

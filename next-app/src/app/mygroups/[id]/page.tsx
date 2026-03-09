@@ -2,7 +2,13 @@ import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { ActionButton } from "@/components/legacy/action-button";
 import { LeaderboardTable } from "@/components/legacy/leaderboard-table";
-import { createDashAction, createInvitationAction, deleteGroupAction, leaveGroupAction } from "@/app/mygroups/actions";
+import {
+  createDashAction,
+  createInvitationAction,
+  deleteGroupAction,
+  finalizeDashAction,
+  leaveGroupAction,
+} from "@/app/mygroups/actions";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +20,11 @@ async function getGroup(id: string) {
         where: { id },
         include: {
           memberships: { include: { user: { include: { activitySnapshots: true } } } },
-          dashes: { orderBy: { createdAt: "desc" }, take: 5 },
+          dashes: {
+            orderBy: { createdAt: "desc" },
+            take: 5,
+            include: { winner: true },
+          },
           pledges: true,
           invitations: { orderBy: { createdAt: "desc" }, take: 5 },
         },
@@ -77,6 +87,9 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
           <article className="rounded-lg border border-slate-800 bg-slate-900 p-5">
             <p className="text-sm text-slate-400">Current Dash</p>
             <p className="mt-1 text-lg font-semibold">{dash?.title ?? "No active dash"}</p>
+            <p className="mt-1 text-xs uppercase tracking-wide text-slate-400">
+              {dash?.winner ? `Winner: ${dash.winner.name}` : "Winner: pending"}
+            </p>
           </article>
           <article className="rounded-lg border border-slate-800 bg-slate-900 p-5">
             <p className="text-sm text-slate-400">Total Pledged</p>
@@ -228,7 +241,18 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
             <ul className="mt-3 space-y-2">
               {group.dashes.map((item) => (
                 <li key={item.id} className="rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-300">
-                  {item.title} • {item.kind} • {item.metric} • {item.status}
+                  <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+                    <div>
+                      {item.title} • {item.kind} • {item.metric} • {item.status}
+                      <span className="ml-2 text-slate-400">{item.winner ? `Winner: ${item.winner.name}` : ""}</span>
+                    </div>
+                    {group.myMembership?.role === "OWNER" && item.status === "ACTIVE" ? (
+                      <form action={finalizeDashAction}>
+                        <input type="hidden" name="dashId" value={item.id} />
+                        <ActionButton label="Finalize Dash" icon="✓" variant="salmon" submit />
+                      </form>
+                    ) : null}
+                  </div>
                 </li>
               ))}
             </ul>
