@@ -2,22 +2,38 @@ import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { ActionButton } from "@/components/legacy/action-button";
 import { LeaderboardTable } from "@/components/legacy/leaderboard-table";
-import { createInvitationAction } from "@/app/mygroups/actions";
+import { createInvitationAction, deleteGroupAction, leaveGroupAction } from "@/app/mygroups/actions";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
 async function getGroup(id: string) {
   try {
-    return await prisma.group.findUnique({
-      where: { id },
-      include: {
-        memberships: { include: { user: { include: { activitySnapshots: true } } } },
-        dashes: { orderBy: { createdAt: "desc" }, take: 1 },
-        pledges: true,
-        invitations: { orderBy: { createdAt: "desc" }, take: 5 },
-      },
-    });
+    const [group, actingUser] = await Promise.all([
+      prisma.group.findUnique({
+        where: { id },
+        include: {
+          memberships: { include: { user: { include: { activitySnapshots: true } } } },
+          dashes: { orderBy: { createdAt: "desc" }, take: 1 },
+          pledges: true,
+          invitations: { orderBy: { createdAt: "desc" }, take: 5 },
+        },
+      }),
+      prisma.user.findFirst({ orderBy: { createdAt: "asc" } }),
+    ]);
+
+    if (!group) {
+      return null;
+    }
+
+    const myMembership = actingUser
+      ? group.memberships.find((membership) => membership.userId === actingUser.id) ?? null
+      : null;
+
+    return {
+      ...group,
+      myMembership,
+    };
   } catch {
     return null;
   }
@@ -103,6 +119,20 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
             <ActionButton label="Donate" icon="$" variant="slime" />
           </div>
         </form>
+
+        <div className="flex flex-wrap gap-3">
+          {group.myMembership?.role === "OWNER" ? (
+            <form action={deleteGroupAction}>
+              <input type="hidden" name="groupId" value={group.id} />
+              <ActionButton label="Delete Group" icon="×" variant="salmon" submit />
+            </form>
+          ) : group.myMembership ? (
+            <form action={leaveGroupAction}>
+              <input type="hidden" name="groupId" value={group.id} />
+              <ActionButton label="Leave Group" icon="↩" variant="salmon" submit />
+            </form>
+          ) : null}
+        </div>
 
         <div className="rounded-lg border border-slate-800 bg-slate-900 p-6">
           <h3 className="text-lg font-semibold uppercase tracking-wide text-white">Recent Invitations</h3>

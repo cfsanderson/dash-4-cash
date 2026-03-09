@@ -13,6 +13,10 @@ Start restoring interactive behavior from the legacy app while keeping the moder
 - Wired invite-member form on `/mygroups/[id]`.
 - Added recent invitations list on group detail pages.
 - Updated legacy action button component to support submit behavior.
+- Added group ownership controls:
+  - owner can delete group
+  - non-owner member can leave group
+  - controls are available on list and detail pages
 
 ## Notes
 

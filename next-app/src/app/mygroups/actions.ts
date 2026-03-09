@@ -63,3 +63,58 @@ export async function createInvitationAction(formData: FormData) {
 
   revalidatePath(`/mygroups/${groupId}`);
 }
+
+export async function deleteGroupAction(formData: FormData) {
+  const groupId = readString(formData, "groupId");
+  if (!groupId) {
+    return;
+  }
+
+  const actingUser = await prisma.user.findFirst({ orderBy: { createdAt: "asc" } });
+  if (!actingUser) {
+    return;
+  }
+
+  const group = await prisma.group.findUnique({
+    where: { id: groupId },
+    select: { ownerId: true },
+  });
+
+  if (!group || group.ownerId !== actingUser.id) {
+    return;
+  }
+
+  await prisma.group.delete({ where: { id: groupId } });
+  revalidatePath("/mygroups");
+}
+
+export async function leaveGroupAction(formData: FormData) {
+  const groupId = readString(formData, "groupId");
+  if (!groupId) {
+    return;
+  }
+
+  const actingUser = await prisma.user.findFirst({ orderBy: { createdAt: "asc" } });
+  if (!actingUser) {
+    return;
+  }
+
+  const membership = await prisma.membership.findUnique({
+    where: { userId_groupId: { userId: actingUser.id, groupId } },
+  });
+
+  if (!membership) {
+    return;
+  }
+
+  if (membership.role === "OWNER") {
+    return;
+  }
+
+  await prisma.membership.delete({
+    where: { userId_groupId: { userId: actingUser.id, groupId } },
+  });
+
+  revalidatePath("/mygroups");
+  revalidatePath(`/mygroups/${groupId}`);
+}

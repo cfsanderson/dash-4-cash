@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { ActionButton } from "@/components/legacy/action-button";
-import { createGroupAction } from "@/app/mygroups/actions";
+import { createGroupAction, deleteGroupAction, leaveGroupAction } from "@/app/mygroups/actions";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -29,7 +29,10 @@ async function getGroupsPageData() {
 
     return {
       userName: user.name,
-      groups: user.memberships.map((membership) => membership.group),
+      groups: user.memberships.map((membership) => ({
+        ...membership.group,
+        myRole: membership.role,
+      })),
     };
   } catch {
     return null;
@@ -85,6 +88,17 @@ export default async function MyGroupsPage() {
                       View Group
                     </Link>
                     <ActionButton label="Add Members" icon="+" variant="slime" />
+                    {group.myRole === "OWNER" ? (
+                      <form action={deleteGroupAction}>
+                        <input type="hidden" name="groupId" value={group.id} />
+                        <ActionButton label="Delete Group" icon="×" variant="salmon" submit />
+                      </form>
+                    ) : (
+                      <form action={leaveGroupAction}>
+                        <input type="hidden" name="groupId" value={group.id} />
+                        <ActionButton label="Leave Group" icon="↩" variant="salmon" submit />
+                      </form>
+                    )}
                   </div>
                 </article>
               ))}
