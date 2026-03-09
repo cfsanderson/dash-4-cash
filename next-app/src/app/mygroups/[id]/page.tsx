@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { ActionButton } from "@/components/legacy/action-button";
+import { LeaderboardTable } from "@/components/legacy/leaderboard-table";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +11,7 @@ async function getGroup(id: string) {
     return await prisma.group.findUnique({
       where: { id },
       include: {
-        memberships: { include: { user: true } },
+        memberships: { include: { user: { include: { activitySnapshots: true } } } },
         dashes: { orderBy: { createdAt: "desc" }, take: 1 },
         pledges: true,
       },
@@ -29,6 +31,16 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
 
   const totalPledgedCents = group.pledges.reduce((acc, pledge) => acc + pledge.amountCents, 0);
   const dash = group.dashes[0];
+  const members = group.memberships.map((membership) => {
+    const miles = membership.user.activitySnapshots.reduce((acc, snapshot) => acc + Number(snapshot.miles), 0);
+    return {
+      id: membership.id,
+      name: membership.user.name,
+      role: membership.role,
+      milesWeek: miles,
+      milesMonth: miles,
+    };
+  });
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-950 text-slate-100">
@@ -53,18 +65,11 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
             <p className="mt-1 text-2xl font-semibold">${(totalPledgedCents / 100).toFixed(2)}</p>
           </article>
         </section>
-
-        <section className="rounded-lg border border-slate-800 bg-slate-900 p-6">
-          <h2 className="text-2xl font-semibold uppercase tracking-wide text-rose-300">Leaderboard</h2>
-          <div className="mt-4 space-y-3">
-            {group.memberships.map((membership) => (
-              <div key={membership.id} className="flex items-center justify-between rounded-md border border-slate-700 bg-slate-950 p-3">
-                <p className="font-medium">{membership.user.name}</p>
-                <span className="text-sm uppercase tracking-wide text-slate-400">{membership.role}</span>
-              </div>
-            ))}
-          </div>
-        </section>
+        <div className="flex flex-wrap gap-3">
+          <ActionButton label="Add Members" icon="+" variant="mint" />
+          <ActionButton label="Donate" icon="$" variant="slime" />
+        </div>
+        <LeaderboardTable members={members} />
       </main>
       <SiteFooter />
     </div>

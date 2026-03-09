@@ -27,6 +27,11 @@ Move the modern app toward the look and flow of the legacy Dash 4 Cash frontend 
   - updated gradient headers and card depth
   - profile stat progress bars and goal indicators
   - richer home content sections to better mirror legacy product narrative
+- Added component-level parity primitives:
+  - animated legacy-style action button treatment
+  - donations panel composition
+  - reusable stats table block
+  - reusable leaderboard rows with progress bars
 
 ## Data and routes now available
 

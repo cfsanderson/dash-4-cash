@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { ActionButton } from "@/components/legacy/action-button";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -56,9 +57,7 @@ export default async function MyGroupsPage() {
               <h2 className="text-xl font-semibold text-white">Welcome back, {data.userName}</h2>
               <p className="mt-2 text-slate-300">This page mirrors your legacy groups hub and links into each group dashboard.</p>
               <div className="mt-4">
-                <button className="rounded-md bg-emerald-300 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-emerald-200">
-                  Create New Group
-                </button>
+                <ActionButton label="Create Group" icon="+" variant="mint" />
               </div>
             </section>
             <section className="grid gap-4 md:grid-cols-2">
@@ -76,9 +75,7 @@ export default async function MyGroupsPage() {
                     >
                       View Group
                     </Link>
-                    <button className="rounded-md border border-slate-600 px-4 py-2 text-sm text-slate-200 transition hover:bg-slate-800">
-                      Add Members
-                    </button>
+                    <ActionButton label="Add Members" icon="+" variant="slime" />
                   </div>
                 </article>
               ))}

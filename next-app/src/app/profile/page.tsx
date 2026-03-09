@@ -1,4 +1,6 @@
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { DonationsPanel } from "@/components/legacy/donations-panel";
+import { StatsTable } from "@/components/legacy/stats-table";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -42,8 +44,6 @@ async function getProfileData() {
 
 export default async function ProfilePage() {
   const profile = await getProfileData();
-  const weekMilesGoal = 25;
-  const weekMinutesGoal = 250;
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-950 text-slate-100">
@@ -60,48 +60,22 @@ export default async function ProfilePage() {
           </section>
         ) : (
           <>
+            <DonationsPanel mineCents={profile.mineCents} groupCents={profile.groupCents} />
             <section className="grid gap-4 md:grid-cols-3">
-              <article className="rounded-lg border border-slate-800 bg-slate-900 p-5">
-                <p className="text-sm text-slate-400">My Donations</p>
-                <p className="mt-2 text-3xl font-semibold text-white">${(profile.mineCents / 100).toFixed(2)}</p>
-              </article>
-              <article className="rounded-lg border border-slate-800 bg-slate-900 p-5">
-                <p className="text-sm text-slate-400">My Group Donations</p>
-                <p className="mt-2 text-3xl font-semibold text-white">${(profile.groupCents / 100).toFixed(2)}</p>
-              </article>
               <article className="rounded-lg border border-slate-800 bg-slate-900 p-5">
                 <p className="text-sm text-slate-400">Groups Joined</p>
                 <p className="mt-2 text-3xl font-semibold text-white">{profile.user.memberships.length}</p>
               </article>
+              <article className="rounded-lg border border-slate-800 bg-slate-900 p-5">
+                <p className="text-sm text-slate-400">Recent Activity Entries</p>
+                <p className="mt-2 text-3xl font-semibold text-white">{profile.user.activitySnapshots.length}</p>
+              </article>
+              <article className="rounded-lg border border-slate-800 bg-slate-900 p-5">
+                <p className="text-sm text-slate-400">Preferred Charity</p>
+                <p className="mt-2 text-xl font-semibold text-white">{profile.user.preferredCharity ?? "Not set"}</p>
+              </article>
             </section>
-
-            <section className="rounded-lg border border-slate-800 bg-slate-900 p-6">
-              <h2 className="text-2xl font-semibold uppercase tracking-wide text-rose-300">My Stats</h2>
-              <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                <article className="rounded-md border border-slate-700 bg-slate-950 p-4">
-                  <p className="text-sm text-slate-400">This Week (Miles)</p>
-                  <p className="mt-2 text-2xl font-semibold">{profile.thisWeekMiles.toFixed(1)} mi</p>
-                  <div className="mt-3 h-3 rounded bg-slate-700">
-                    <div
-                      className="h-3 rounded bg-emerald-400 transition-all"
-                      style={{ width: `${Math.min(100, Math.round((profile.thisWeekMiles / weekMilesGoal) * 100))}%` }}
-                    />
-                  </div>
-                  <p className="mt-1 text-xs text-slate-400">Goal: {weekMilesGoal} mi</p>
-                </article>
-                <article className="rounded-md border border-slate-700 bg-slate-950 p-4">
-                  <p className="text-sm text-slate-400">This Week (Minutes)</p>
-                  <p className="mt-2 text-2xl font-semibold">{Math.round(profile.thisWeekMinutes)} min</p>
-                  <div className="mt-3 h-3 rounded bg-slate-700">
-                    <div
-                      className="h-3 rounded bg-rose-400 transition-all"
-                      style={{ width: `${Math.min(100, Math.round((profile.thisWeekMinutes / weekMinutesGoal) * 100))}%` }}
-                    />
-                  </div>
-                  <p className="mt-1 text-xs text-slate-400">Goal: {weekMinutesGoal} min</p>
-                </article>
-              </div>
-            </section>
+            <StatsTable milesWeek={profile.thisWeekMiles} minutesWeek={profile.thisWeekMinutes} />
           </>
         )}
       </main>
