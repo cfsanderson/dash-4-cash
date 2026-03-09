@@ -4,6 +4,43 @@
 
 Dash 4 Cash is my capstone project for the Front-End Engineering program at The Iron Yard in St. Petersburg, FL. I came up with D4C as a way to merge my love of running (and running data) with the ability to support charitable organizations through group accountability and competition.
 
+## Modern Rebuild Status
+
+The active modernization work is happening in `next-app` on branch `modern-next-tailwind`.
+
+- New stack: Next.js + Tailwind + Prisma + PostgreSQL.
+- Core local flows currently working:
+  - group creation
+  - member invitations
+  - delete group / leave group
+  - dash creation
+  - dash finalization with winner assignment
+  - winner preview + tie-break messaging
+  - Auth.js local session scaffold (`/login`)
+
+Quick start (modern app):
+
+```bash
+git checkout modern-next-tailwind
+podman start dash4cash-postgres
+cd next-app
+npm install
+npm run dev
+```
+
+If Postgres container does not exist yet, use:
+
+```bash
+podman run --name dash4cash-postgres \
+  -e POSTGRES_USER=postgres \
+  -e POSTGRES_PASSWORD=postgres \
+  -e POSTGRES_DB=dash4cash \
+  -p 5432:5432 \
+  -d docker.io/library/postgres:16
+```
+
+See `docs/session-handoff-2026-03-08.md` for full handoff details.
+
 D4C uses Auth0 to authenticate users and pull in their running data from Strava.com. Users can then create groups and invite friends to those groups which are centered around a day, week, or month long "Dash". At the end of the "dash" the group member that has the most miles or minutes wins the total of the group's charitable donations for their charity of choice. The social accountability and healthy competition that are created help to keep people motivated to not just run, but run with purpose.
 
 There are a few features of the app that are not fully functional yet (credit card donations, email notifications,  etc.) but it does have mechanisms for all of the data and a fully functional GraphQL database backend that is hosted by GraphCool. Depending on future interest, I'd like to complete D4C and make it a fully featured production app.

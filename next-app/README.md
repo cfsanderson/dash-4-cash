@@ -51,6 +51,35 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+## Restart Later (Quick Resume)
+
+From repo root:
+
+```bash
+git checkout modern-next-tailwind
+podman start dash4cash-postgres
+cd next-app
+npm install
+npm run dev
+```
+
+If the DB container does not exist:
+
+```bash
+podman run --name dash4cash-postgres \
+  -e POSTGRES_USER=postgres \
+  -e POSTGRES_PASSWORD=postgres \
+  -e POSTGRES_DB=dash4cash \
+  -p 5432:5432 \
+  -d docker.io/library/postgres:16
+```
+
+Then verify:
+
+- `http://localhost:3000`
+- `http://localhost:3000/login`
+- `http://localhost:3000/api/health`
+
 ## Local Login (Portfolio Mode)
 
 - Visit [http://localhost:3000/login](http://localhost:3000/login)
@@ -73,4 +102,4 @@ This phase includes:
 - Seeded local dataset to support portfolio/demo development.
 - Health endpoint at `/api/health`.
 
-Upcoming phases will add Auth.js, Strava sync, scoring engine, and payment workflow.
+Auth.js scaffold is now in place for local session-based identity. Upcoming phases focus on strict auth enforcement, Strava sync, and payment workflow.
