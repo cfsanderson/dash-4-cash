@@ -1,0 +1,84 @@
+import Link from "next/link";
+import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { prisma } from "@/lib/prisma";
+
+export const dynamic = "force-dynamic";
+
+async function getGroupsPageData() {
+  try {
+    const user = await prisma.user.findFirst({
+      orderBy: { createdAt: "asc" },
+      include: {
+        memberships: {
+          include: {
+            group: {
+              include: {
+                memberships: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!user) {
+      return null;
+    }
+
+    return {
+      userName: user.name,
+      groups: user.memberships.map((membership) => membership.group),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export default async function MyGroupsPage() {
+  const data = await getGroupsPageData();
+
+  return (
+    <div className="flex min-h-screen flex-col bg-slate-950 text-slate-100">
+      <SiteHeader />
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-6 py-10">
+        <header className="rounded-lg border border-slate-800 bg-slate-900 p-6">
+          <h1 className="text-4xl font-semibold text-emerald-300">My Groups</h1>
+          <p className="mt-2 text-slate-300">Create and manage group challenges, then invite friends to join your dash.</p>
+        </header>
+
+        {!data ? (
+          <section className="rounded-lg border border-amber-500/40 bg-amber-950/20 p-6 text-amber-200">
+            No seeded user found. Run <code>npm run db:seed</code> to load demo groups.
+          </section>
+        ) : (
+          <>
+            <section className="rounded-lg border border-slate-800 bg-slate-900 p-6">
+              <h2 className="text-xl font-semibold text-white">Welcome back, {data.userName}</h2>
+              <p className="mt-2 text-slate-300">This page mirrors your legacy groups hub and links into each group dashboard.</p>
+            </section>
+            <section className="grid gap-4 md:grid-cols-2">
+              {data.groups.map((group) => (
+                <article key={group.id} className="rounded-lg border border-slate-800 bg-slate-900 p-6">
+                  <h3 className="text-2xl font-semibold text-rose-300">{group.name}</h3>
+                  <p className="mt-2 text-slate-300">{group.memberships.length} member(s)</p>
+                  <div className="mt-4 flex gap-3">
+                    <Link
+                      href={`/mygroups/${group.id}`}
+                      className="rounded-md bg-lime-300 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-lime-200"
+                    >
+                      View Group
+                    </Link>
+                    <button className="rounded-md border border-slate-600 px-4 py-2 text-sm text-slate-200 transition hover:bg-slate-800">
+                      Add Members
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </section>
+          </>
+        )}
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}

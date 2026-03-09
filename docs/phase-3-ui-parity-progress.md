@@ -1,0 +1,40 @@
+# Phase 3: UI Parity Progress (Initial Pass)
+
+## Goal
+
+Move the modern app toward the look and flow of the legacy Dash 4 Cash frontend so iteration can continue from familiar screens.
+
+## Implemented in this pass
+
+- Added shared site chrome:
+  - `next-app/src/components/site-chrome.tsx`
+- Updated homepage to feel closer to legacy product messaging and structure:
+  - hero + mission copy
+  - donate/track cards
+  - status and dashboard counters
+- Added `Profile` page backed by seeded Prisma data:
+  - donation totals
+  - basic stats cards
+- Added `My Groups` list page and group detail page:
+  - member count
+  - group view route
+  - simple leaderboard block
+- Added placeholder informational pages so nav links are functional:
+  - `about`, `contact`, `help`
+- Brought legacy palette tokens into global CSS for continuity.
+
+## Data and routes now available
+
+- `/`
+- `/profile`
+- `/mygroups`
+- `/mygroups/[id]`
+- `/help`
+- `/about`
+- `/contact`
+- `/api/health`
+
+## Notes
+
+- This is intentional parity scaffolding, not final visual polish.
+- Next passes should port detailed typography, spacing rhythms, and section-level styling from the legacy SCSS.

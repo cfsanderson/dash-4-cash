@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #0f212b;
+  --foreground: #e6e8eb;
 }
 
 @theme inline {
@@ -10,6 +10,12 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --color-vanilla: hsla(40, 85%, 76%, 1);
+  --color-mint: hsla(169, 73%, 38%, 1);
+  --color-slime: hsla(65, 64%, 65%, 1);
+  --color-salmon: hsla(0, 78%, 61%, 1);
+  --color-steel: hsla(200, 42%, 17%, 1);
+  --color-navy: hsla(196, 44%, 12%, 1);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -22,5 +28,10 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
 }

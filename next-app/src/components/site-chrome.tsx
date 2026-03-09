@@ -1,0 +1,66 @@
+import Link from "next/link";
+
+const links = [
+  { href: "/", label: "Home" },
+  { href: "/profile", label: "My Profile" },
+  { href: "/mygroups", label: "My Groups" },
+  { href: "/help", label: "Help" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
+];
+
+export function SiteHeader() {
+  return (
+    <header className="border-b border-slate-800 bg-slate-950/95 backdrop-blur">
+      <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-4">
+        <Link href="/" className="text-xl font-semibold tracking-wide text-lime-200">
+          Dash 4 Cash
+        </Link>
+        <nav className="flex flex-wrap items-center gap-4 text-sm text-slate-300">
+          {links.map((link) => (
+            <Link key={link.href} href={link.href} className="transition hover:text-white">
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+export function SiteFooter() {
+  return (
+    <footer className="border-t border-slate-800 bg-slate-950">
+      <div className="mx-auto grid w-full max-w-6xl gap-6 px-6 py-10 text-sm text-slate-300 sm:grid-cols-3">
+        <div>
+          <h3 className="text-base font-semibold text-white">Dash 4 Cash</h3>
+          <p className="mt-2">Run with purpose. Support causes that matter.</p>
+        </div>
+        <div>
+          <h3 className="text-base font-semibold text-white">Menu</h3>
+          <ul className="mt-2 space-y-1">
+            <li>
+              <Link href="/profile" className="hover:text-white">
+                My Profile
+              </Link>
+            </li>
+            <li>
+              <Link href="/mygroups" className="hover:text-white">
+                My Groups
+              </Link>
+            </li>
+            <li>
+              <Link href="/help" className="hover:text-white">
+                Help
+              </Link>
+            </li>
+          </ul>
+        </div>
+        <div>
+          <h3 className="text-base font-semibold text-white">Status</h3>
+          <p className="mt-2">Portfolio build: local-first rebuild in progress.</p>
+        </div>
+      </div>
+    </footer>
+  );
+}
